@@ -1,1 +1,74 @@
+//SPDX-License-Identifier: MIT
+ pragma solidity ^0.8.24;
+
+contract Election {
+    struct Candidate {
+        string name;
+        uint8 Id;
+        uint256 voteCount;
+    }
+
+    mapping(uint256 => Candidate) public candidates;
+    mapping(address => bool) public hasVoted;
+
+    uint256 public CandidateCount;
+    address public owner;
+
+    event CandidateRegistered(uint256 id, string name);
+    event VoteCast(address voter, uint256 candidateId);
+
+    constructor() {
+        owner = msg.sender;
+        CandidateCount = 0;
+    }
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Not owner");
+        _;
+    }
+
+    function addCandidates(string memory _name, uint8 _id) public onlyOwner {
+        CandidateCount++;
+        candidates[CandidateCount] = Candidate({
+            name: _name,
+            Id: _id,
+            voteCount: 0
+        });
+
+        emit CandidateRegistered(CandidateCount, _name);
+       }
+
+    function vote(uint256 _candidateId) public {
+        require(!hasVoted[msg.sender], "You have already voted");
+
+        require(_candidateId > 0 && _candidateId <= CandidateCount,"Invalid candidate");
+
+        candidates[_candidateId].voteCount++;
+
+        hasVoted[msg.sender] = true;
+
+        emit VoteCast(msg.sender, _candidateId);
+        }
+
+    function getWinner() public view returns (
+            string memory winnername,
+            uint256 winnerVotes
+        )
+    {
+        uint256 highestVotes = 0;
+        uint256 winnerId = 0;
+
+        for (uint256 i = 1; i <= CandidateCount; i++) {
+         if ( candidates[i].voteCount > highestVotes ) 
+           { 
+            highestVotes = candidates[i].voteCount;
+            winnerId = i;
+           }
+        }
+
+        winnername = candidates[winnerId].name;
+
+        winnerVotes = candidates[winnerId].voteCount;
+    }
+}
 
