@@ -1,1 +1,138 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
 
+import {Test} from "forge-std/Test.sol";
+import {Election} from "../src/Election.sol";
+
+contract ElectionTest is Test {
+    Election election;
+
+    address owner = address(this);
+    address voter1 = address(1);
+    address voter2 = address(2);
+    address nonOwner = address(99);
+
+    function setUp() public {
+        election = new Election();
+
+        election.addCandidates("Candidate A", 1);
+        election.addCandidates("Candidate B", 2);
+    }
+
+    function testCandidateRegistration() public {
+        assertEq(election.CandidateCount(), 2);
+
+        (string memory name1, uint8 id1, uint256 votes1) =
+            election.candidates(1);
+
+        assertEq(name1, "Candidate A");
+        assertEq(id1, 1);
+        assertEq(votes1, 0);
+
+        (string memory name2, uint8 id2, uint256 votes2) =
+            election.candidates(2);
+
+        assertEq(name2, "Candidate B");
+        assertEq(id2, 2);
+        assertEq(votes2, 0);
+    }
+
+    function testOnlyOwnerCanAddCandidate() public {
+        vm.prank(nonOwner);
+
+        vm.expectRevert("Not owner");
+
+        election.addCandidates("Candidate C", 3);
+    }
+
+    function testOwnerCanAddCandidate() public {
+        election.addCandidates("Candidate C", 3);
+
+        assertEq(election.CandidateCount(), 3);
+
+        (string memory name, uint8 id, uint256 votes) =
+            election.candidates(3);
+
+        assertEq(name, "Candidate C");
+        assertEq(id, 3);
+        assertEq(votes, 0);
+    }
+
+    function testVoteCasting() public {
+        vm.prank(voter1);
+
+        election.vote(1);
+
+        (, , uint256 votes) =
+            election.candidates(1);
+
+        assertEq(votes, 1);
+
+        assertTrue(
+            election.hasVoted(voter1)
+        );
+    }
+
+    function testCannotVoteTwice() public {
+        vm.startPrank(voter1);
+
+        election.vote(1);
+
+        vm.expectRevert(
+            "You have already voted"
+        );
+
+        election.vote(2);
+
+        vm.stopPrank();
+    }
+
+    function testInvalidCandidateVote() public {
+        vm.prank(voter1);
+
+        vm.expectRevert(
+            "Invalid candidate"
+        );
+
+        election.vote(5);
+    }
+
+    function testWinnerDetermination() public {
+        vm.prank(voter1);
+        election.vote(1);
+
+        vm.prank(voter2);
+        election.vote(1);
+
+        (
+            string memory winnerName,
+            uint256 winnerVotes
+        ) = election.getWinner();
+
+        assertEq(winnerName, "Candidate A");
+        assertEq(winnerVotes, 2);
+    }
+
+    function testVoteCountUpdates() public {
+        vm.prank(voter1);
+        election.vote(2);
+
+        vm.prank(voter2);
+        election.vote(2);
+
+        (, , uint256 votes) =
+            election.candidates(2);
+
+        assertEq(votes, 2);
+    }
+
+    function testInitialWinnerState() public {
+        (
+            string memory winnerName,
+            uint256 winnerVotes
+        ) = election.getWinner();
+
+        assertEq(winnerName, "");
+        assertEq(winnerVotes, 0);
+    }
+}
