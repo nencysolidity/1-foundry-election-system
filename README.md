@@ -3,6 +3,15 @@
 
 A decentralized voting smart contract built with Solidity and tested using Foundry. Features candidate registration, secure voting, access control, winner determination, and deployment on Polygon Amoy Testnet.
 
+## PolygonScan Verification Proof
+
+The Election smart contract was deployed on the Polygon Amoy Testnet using Foundry. The contract's source code was successfully verified on PolygonScan with an Exact Match.
+[Verified Smart Contract] 
+https://amoy.polygonscan.com/address/0xe10ef9c59d33fc9b2b5a3eb8cbaa75ec74d543a7#code
+
+[Deployment Transaction]
+https://amoy.polygonscan.com/tx/0xb608e8148f4e51e4c374f4d2014d7cb43bef3a9ca93bc54cec7963003b53a646 
+
 ## Features
 
 - Owner-controlled candidate registration
@@ -14,12 +23,6 @@ A decentralized voting smart contract built with Solidity and tested using Found
 
 ## Deployment & Verification
 
-The Election smart contract was deployed on the Polygon Amoy Testnet using Foundry.
-The contract's source code was successfully verified on PolygonScan with an Exact Match.
-
-### PolygonScan Verification Proof
-
-[Deployment Transaction]
 
 ### Deployment Details
 - **Network:** Polygon Amoy Testnet
@@ -87,12 +90,13 @@ https://amoy.polygonscan.com/
 
 ### Verification Evidence
 
-The repository includes screenshots documenting:
+All deployment, contract verification, and Foundry testing screenshots are available in the [screenshots](./screenshots) folder.
+screenshots
 
 ## Acknowledgements
 
 This project was initially inspired by a Solidity election
-smart contract tutorial.
+smart contract tutorial by 
 AI assistance was also used during the development of
 Foundry unit tests.
 The Foundry testing workflow, local Anvil deployment,
