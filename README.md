@@ -99,9 +99,8 @@ This project was initially inspired by a Solidity election
 smart contract tutorial by 
 AI assistance was also used during the development of
 Foundry unit tests.
-The Foundry testing workflow, local Anvil deployment,
-Polygon Amoy testnet deployment, and PolygonScan
-source-code verification were carried out independently.
+I independently carried out the Foundry testing workflow, 
+local Anvil deployment, Polygon Amoy testnet deployment, and PolygonScan source-code verification.
 
 
 ## Author
